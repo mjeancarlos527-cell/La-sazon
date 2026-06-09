@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sabores de Venezuela</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0c08;--bg2:#1a1510;--bg3:#231d15;
+  --card:#1e1810;--card2:#251f14;
+  --gold:#d4a843;--gold2:#f0c96a;
+  --red:#c0392b;--cream:#f5ead0;
+  --text:#e8dcc8;--muted:#8a7d68;
+  --green:#4a9b6f;--r:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;overflow-x:hidden}
+
+/* HERO */
+.hero{position:relative;padding:56px 24px 40px;text-align:center;overflow:hidden;background:radial-gradient(ellipse 120% 80% at 50% 0%,#2a1f0a 0%,var(--bg) 70%)}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 50%,rgba(212,168,67,.07) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(192,57,43,.06) 0%,transparent 50%)}
+.hero-flag{display:flex;justify-content:center;gap:3px;margin-bottom:20px}
+.hero-flag span{height:4px;width:28px;border-radius:2px}
+.restaurant-name{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:700;line-height:1.1;color:var(--cream);letter-spacing:-.5px;position:relative}
+.restaurant-name span{color:var(--gold)}
+.hero-sub{font-size:.72rem;letter-spacing:3.5px;text-transform:uppercase;color:var(--muted);margin-top:10px;position:relative}
+.hero-divider{width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px auto 0}
+
+/* SYNC BAR */
+.sync-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 16px;font-size:.72rem;color:var(--muted);background:rgba(0,0,0,.3)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.sync-dot.loading{background:var(--gold);animation:blink 1s infinite}
+.sync-dot.error{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* TABS */
+.tabs-wrap{position:sticky;top:0;z-index:50;background:var(--bg);padding:0 0 2px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:14px 16px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:9px 18px;border-radius:50px;border:1px solid rgba(212,168,67,.2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;margin-right:8px;transition:all .2s;white-space:nowrap}
+.tab.active{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:600}
+
+/* SECTION */
+.section-wrap{padding:0 16px 16px}
+.section-label{display:flex;align-items:center;gap:10px;padding:28px 0 14px}
+.section-label-icon{font-size:1.3rem}
+.section-label-text{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;color:var(--cream)}
+.section-label-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(212,168,67,.3),transparent)}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r);border:1px solid rgba(255,255,255,.05);margin-bottom:12px;overflow:hidden;display:flex;align-items:stretch;transition:transform .15s;position:relative;animation:fadeUp .3s ease both}
+.card:active{transform:scale(.985)}
+.card-accent{width:4px;flex-shrink:0;opacity:.6}
+.card-accent.cena{background:#9b72cf}
+.card-accent.jugo{background:var(--green)}
+.card-accent.desayuno{background:#e07b39}
+.card-accent.almuerzo{background:var(--gold)}
+.card-emoji-col{width:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--card2);border-right:1px solid rgba(255,255,255,.04)}
+.card-img-col{width:90px;flex-shrink:0;overflow:hidden;border-right:1px solid rgba(255,255,255,.04)}
+.card-img-col img{width:100%;height:100%;object-fit:cover;display:block}
+.card-body{padding:14px 16px;flex:1;min-width:0}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--cream);line-height:1.2;margin-bottom:4px}
+.card-desc{font-size:.75rem;color:var(--muted);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;justify-content:space-between;align-items:center}
+.card-price{font-size:1.05rem;font-weight:600;color:var(--gold2)}
+.card-tag{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.04);padding:3px 9px;border-radius:50px;border:1px solid rgba(255,255,255,.06)}
+.card-badge{position:absolute;top:10px;right:10px;font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:50px;font-weight:600}
+.badge-out{background:rgba(192,57,43,.18);color:#e07070;border:1px solid rgba(192,57,43,.3)}
+.card.agotado{opacity:.45;filter:grayscale(.6)}
+.card.agotado .card-name{text-decoration:line-through}
+
+/* BOTTOM BAR */
+.bottom-space{height:80px}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:100;max-width:480px;margin:0 auto;display:flex;padding:10px 16px 20px;background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}
+.admin-btn{pointer-events:all;margin:0 auto;display:flex;align-items:center;gap:8px;padding:13px 26px;background:var(--bg3);border:1px solid rgba(212,168,67,.25);color:var(--gold);border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:all .2s}
+.admin-btn:active{transform:scale(.96)}
+
+/* MODALS */
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;backdrop-filter:blur(4px)}
+.sheet-overlay.open{display:flex;align-items:flex-end}
+.sheet{background:var(--bg2);border-radius:24px 24px 0 0;width:100%;max-width:480px;margin:0 auto;max-height:90vh;overflow-y:auto;padding-bottom:30px;animation:slideSheet .28s cubic-bezier(.34,1.2,.64,1)}
+@keyframes slideSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:14px auto 0}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sheet-head h2{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--cream)}
+.sheet-close{background:rgba(255,255,255,.07);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.sheet-body{padding:20px}
+
+/* LOGIN */
+.lock-icon{font-size:2.5rem;text-align:center;margin:8px 0 16px}
+.login-label{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px;display:block;text-align:center}
+.pin-input{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:15px 20px;font-family:'DM Sans',sans-serif;font-size:1.3rem;text-align:center;letter-spacing:6px;color:var(--cream);margin-bottom:14px}
+.pin-input:focus{outline:none;border-color:var(--gold)}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#c08a20);color:var(--bg);border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer}
+.login-err{text-align:center;color:#e07070;font-size:.82rem;margin-top:10px}
+.login-hint{text-align:center;font-size:.73rem;color:var(--muted);margin-top:14px}
+
+/* ADMIN TABS */
+.atabs{display:flex;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:20px}
+.atab{flex:1;padding:9px 0;text-align:center;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .18s}
+.atab.active{background:var(--bg);color:var(--gold);font-weight:600}
+
+/* FORM */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 15px;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--cream);transition:border-color .2s;-webkit-appearance:none}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#2a2215}
+.field textarea{resize:none;height:72px}
+.field select option{background:#1a1510}
+
+.upload-area{border:2px dashed rgba(212,168,67,.25);border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:var(--bg3);position:relative}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-preview{width:60px;height:60px;object-fit:cover;border-radius:8px;margin:0 auto 8px;display:none}
+.upload-text{font-size:.8rem;color:var(--muted)}
+.upload-text strong{color:var(--gold);display:block;font-size:1.2rem;margin-bottom:4px}
+
+.add-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--red),#8b1a13);color:#fff;border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;margin-top:6px}
+.add-btn.success{background:linear-gradient(135deg,var(--green),#2d6b42)}
+
+.info-box{background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.2);border-radius:12px;padding:14px;margin-bottom:16px;font-size:.8rem;color:var(--muted);line-height:1.6}
+.info-box strong{color:var(--gold);display:block;margin-bottom:4px}
+
+/* ADMIN LIST */
+.a-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border:1px solid rgba(255,255,255,.04);border-radius:14px;margin-bottom:8px}
+.a-item-thumb{width:44px;height:44px;border-radius:10px;flex-shrink:0;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;overflow:hidden}
+.a-item-thumb img{width:100%;height:100%;object-fit:cover}
+.a-item-info{flex:1;min-width:0}
+.a-item-info strong{display:block;font-size:.88rem;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-item-info span{font-size:.75rem;color:var(--muted)}
+.a-item-actions{display:flex;gap:6px;flex-shrink:0}
+.del-btn{width:32px;height:32px;background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.2);color:#e07070;border-radius:10px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.edit-btn{width:32px;height:32px;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.25);color:var(--gold);border-radius:10px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.avail-btn{width:32px;height:32px;background:rgba(74,155,111,.12);border:1px solid rgba(74,155,111,.2);color:var(--green);border-radius:10px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.avail-btn.off{background:rgba(192,57,43,.08);border-color:rgba(192,57,43,.2);color:#e07070}
+
+/* EDIT MODAL */
+.edit-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px}
+.edit-overlay.open{display:flex}
+.edit-modal{background:var(--bg2);border-radius:24px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto;animation:popIn .25s cubic-bezier(.34,1.3,.64,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+.edit-modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.06)}
+.edit-modal-head h2{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:600;color:var(--cream)}
+.edit-save-btn,.pass-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#c08a20);color:var(--bg);border:none;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;margin-top:6px}
+.edit-save-btn.success{background:linear-gradient(135deg,var(--green),#2d6b42)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-flag">
+    <span style="background:#CF142B"></span>
+    <span style="background:#003893"></span>
+    <span style="background:#CF142B"></span>
+    <span style="background:#CE1126"></span>
+    <span style="background:#003893"></span>
+  </div>
+  <div class="restaurant-name">Sabores de<br><span>Venezuela</span></div>
+  <div class="hero-sub">Cocina Criolla Auténtica</div>
+  <div class="hero-divider"></div>
+</div>
+
+<div class="sync-bar" id="sync-bar">
+  <div class="sync-dot loading" id="sync-dot"></div>
+  <span id="sync-text">Cargando menú...</span>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="filtrar('todos',this)">Todo</button>
+    <button class="tab" onclick="filtrar('desayuno',this)">🌅 Desayunos</button>
+    <button class="tab" onclick="filtrar('almuerzo',this)">🍽️ Almuerzos</button>
+    <button class="tab" onclick="filtrar('cena',this)">🌙 Cenas</button>
+    <button class="tab" onclick="filtrar('jugo',this)">🥤 Jugos</button>
+  </div>
+</div>
+
+<div id="menu-root"></div>
+<div class="bottom-space"></div>
+
+<div class="bottom-bar">
+  <button class="admin-btn" onclick="abrirSheet()">⚙️ Gestionar Menú</button>
+</div>
+
+<!-- SHEET -->
+<div class="sheet-overlay" id="overlay" onclick="cerrarSiAfuera(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="panel-login">
+      <div class="sheet-head">
+        <h2>Acceso Restaurante</h2>
+        <button class="sheet-close" onclick="cerrarSheet()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="lock-icon">🔒</div>
+        <span class="login-label">Contraseña de administrador</span>
+        <input class="pin-input" type="password" id="pin" placeholder="••••" maxlength="20" onkeydown="if(event.key==='Enter')verificar()">
+        <button class="login-btn" onclick="verificar()">Entrar</button>
+        <div class="login-err" id="login-err"></div>
+        <div class="login-hint">Contraseña por defecto: <strong style="color:var(--gold)">1234</strong></div>
+      </div>
+    </div>
+    <div id="panel-admin" style="display:none">
+      <div class="sheet-head">
+        <h2>Gestionar Menú</h2>
+        <button class="sheet-close" onclick="cerrarSheet()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="atabs">
+          <button class="atab active" id="atab-add"  onclick="cambiarAtab('add')">➕ Agregar</button>
+          <button class="atab"        id="atab-list" onclick="cambiarAtab('list')">📋 Ver platos</button>
+          <button class="atab"        id="atab-pass" onclick="cambiarAtab('pass')">🔑 PIN</button>
+        </div>
+
+        <div id="form-add">
+          <div class="info-box">
+            <strong>☁️ Cambios para todos en tiempo real</strong>
+            Cualquier cambio — precio, foto, disponibilidad — se verá instantáneamente para todos los clientes que abran el menú con el QR o el link.
+          </div>
+          <div class="field"><label>Nombre del plato</label><input type="text" id="f-nombre" placeholder="Ej: Hallacas Navideñas"></div>
+          <div class="field"><label>Descripción</label><textarea id="f-desc" placeholder="Breve descripción del plato..."></textarea></div>
+          <div style="display:flex;gap:10px">
+            <div class="field" style="flex:1"><label>Precio (USD)</label><input type="number" id="f-precio" placeholder="0.00" step="0.50" min="0"></div>
+            <div class="field" style="flex:1"><label>Emoji</label><input type="text" id="f-emoji" placeholder="🍽️"></div>
+          </div>
+          <div class="field">
+            <label>Imagen (opcional · máx 1MB)</label>
+            <div class="upload-area" onclick="document.getElementById('f-img').click()">
+              <input type="file" id="f-img" accept="image/*" onchange="previewImg(this)" style="display:none">
+              <img class="upload-preview" id="img-preview" src="" alt="">
+              <div class="upload-text" id="add-upload-txt"><strong>📷</strong>Toca para subir foto</div>
+            </div>
+          </div>
+          <div class="field"><label>Categoría</label>
+            <select id="f-cat">
+              <option value="desayuno">🌅 Desayuno</option>
+              <option value="almuerzo">🍽️ Almuerzo</option>
+              <option value="cena">🌙 Cena</option>
+              <option value="jugo">🥤 Jugo Natural</option>
+            </select>
+          </div>
+          <button class="add-btn" id="add-btn" onclick="agregarPlato()">Agregar al Menú</button>
+        </div>
+
+        <div id="form-list" style="display:none"><div id="admin-items"></div></div>
+
+        <div id="form-pass" style="display:none">
+          <div class="field"><label>Contraseña actual</label><input type="password" id="p-actual"></div>
+          <div class="field"><label>Nueva contraseña</label><input type="password" id="p-nueva"></div>
+          <div class="field"><label>Confirmar</label><input type="password" id="p-confirmar"></div>
+          <button class="pass-btn" onclick="cambiarPin()">Guardar contraseña</button>
+          <div class="login-err" id="pass-msg" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="edit-overlay" id="edit-overlay" onclick="cerrarEditSiAfuera(event)">
+  <div class="edit-modal">
+    <div class="edit-modal-head">
+      <h2>✏️ Editar Plato</h2>
+      <button class="sheet-close" onclick="cerrarEdit()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field"><label>Nombre</label><input type="text" id="e-nombre"></div>
+      <div class="field"><label>Descripción</label><textarea id="e-desc"></textarea></div>
+      <div style="display:flex;gap:10px">
+        <div class="field" style="flex:1"><label>Precio</label><input type="number" id="e-precio" step="0.50" min="0"></div>
+        <div class="field" style="flex:1"><label>Emoji</label><input type="text" id="e-emoji"></div>
+      </div>
+      <div class="field">
+        <label>Imagen (vacío = mantener la actual)</label>
+        <div class="upload-area" onclick="document.getElementById('e-img').click()">
+          <input type="file" id="e-img" accept="image/*" onchange="previewEditImg(this)" style="display:none">
+          <img class="upload-preview" id="e-img-preview" src="" alt="">
+          <div class="upload-text" id="e-upload-text"><strong>📷</strong>Toca para cambiar foto</div>
+        </div>
+      </div>
+      <div class="field"><label>Categoría</label>
+        <select id="e-cat">
+          <option value="desayuno">🌅 Desayuno</option>
+          <option value="almuerzo">🍽️ Almuerzo</option>
+          <option value="cena">🌙 Cena</option>
+          <option value="jugo">🥤 Jugo Natural</option>
+        </select>
+      </div>
+      <button class="edit-save-btn" id="edit-save-btn" onclick="guardarEdicion()">Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONFIGURACIÓN
+// ═══════════════════════════════════════════════
+// IMPORTANTE: Cambia esta URL por la de tu JSON server o Firebase
+// Por ahora usamos JSONBin.io (gratis) — ver instrucciones abajo
+const CONFIG = {
+  // Opción A: JSONBin.io (recomendado para empezar gratis)
+  // 1. Ve a https://jsonbin.io y crea cuenta gratis
+  // 2. Crea un "bin" con el array BASE de abajo
+  // 3. Copia el BIN_ID y API_KEY aquí
+  BIN_ID:  'TU_BIN_ID_AQUI',
+  API_KEY: 'TU_API_KEY_AQUI',
+  USE_CLOUD: false, // Cambia a true cuando configures JSONBin
+};
+
+const BASE = [
+  {id:1,  nombre:"Cachapa con Queso de Mano",  desc:"Tortilla dulce de maíz tierno con queso de mano venezolano derretido",        precio:4.50, cat:"desayuno", emoji:"🥞",  disponible:true, img:null},
+  {id:2,  nombre:"Arepas con Todo",             desc:"Arepa crujiente: reina pepiada, pabellón o jamón con queso",                  precio:3.50, cat:"desayuno", emoji:"🫔",  disponible:true, img:null},
+  {id:3,  nombre:"Empanadas de Pabellón",       desc:"Masa de maíz rellena de carne mechada, caraotas y tajadas",                   precio:3.00, cat:"desayuno", emoji:"🥙",  disponible:true, img:null},
+  {id:4,  nombre:"Tequeños con Guasacaca",      desc:"Palitos de queso fresco envueltos en masa frita, con guasacaca casera",       precio:4.00, cat:"desayuno", emoji:"🧀",  disponible:true, img:null},
+  {id:5,  nombre:"Pabellón Mañanero",           desc:"Carne mechada, caraotas negras, tajadas y arepa criolla",                     precio:6.00, cat:"desayuno", emoji:"🍳",  disponible:true, img:null},
+  {id:6,  nombre:"Pabellón Criollo",            desc:"Arroz, carne mechada, caraotas negras y tajadas de plátano maduro",           precio:8.50, cat:"almuerzo", emoji:"🍛",  disponible:true, img:null},
+  {id:7,  nombre:"Carne en Bistec",             desc:"Filete de res al estilo criollo con papas salteadas y ensalada",              precio:10.00,cat:"almuerzo", emoji:"🥩",  disponible:true, img:null},
+  {id:8,  nombre:"Pollo Guisado Criollo",       desc:"Muslos de pollo en sofrito de tomate, cebolla y ají dulce venezolano",        precio:7.50, cat:"almuerzo", emoji:"🍗",  disponible:true, img:null},
+  {id:9,  nombre:"Sopa de Pollo Criolla",       desc:"Sopa con pollo, papas, zanahoria, apio y fideos caseros",                     precio:6.00, cat:"almuerzo", emoji:"🍲",  disponible:true, img:null},
+  {id:10, nombre:"Mondongo Venezolano",         desc:"Sopa tradicional con vegetales, garbanzos y aliños criollos",                 precio:7.00, cat:"almuerzo", emoji:"🥘",  disponible:true, img:null},
+  {id:11, nombre:"Hervido de Res",              desc:"Caldo espeso de res con yuca, papa, batata y mazorca",                        precio:8.00, cat:"almuerzo", emoji:"🫕",  disponible:true, img:null},
+  {id:12, nombre:"Arroz con Pollo",             desc:"Arroz amarillo con pollo y vegetales al estilo venezolano",                   precio:7.00, cat:"almuerzo", emoji:"🍚",  disponible:true, img:null},
+  {id:13, nombre:"Pernil al Horno",             desc:"Paleta de cerdo marinada en ajo y especias, horneada hasta dorar",            precio:12.00,cat:"cena",     emoji:"🍖",  disponible:true, img:null},
+  {id:14, nombre:"Pollo Asado Criollo",         desc:"Pollo marinado en aliños venezolanos, asado lentamente con papas",            precio:11.00,cat:"cena",     emoji:"🐓",  disponible:true, img:null},
+  {id:15, nombre:"Pasticho Venezolano",         desc:"Lasagna venezolana con carne molida, bechamel y queso gratinado",             precio:9.50, cat:"cena",     emoji:"🫙",  disponible:true, img:null},
+  {id:16, nombre:"Lomo de Res al Vino",         desc:"Lomo fino al vino tinto con champiñones y papas rústicas",                   precio:14.00,cat:"cena",     emoji:"🥂",  disponible:true, img:null},
+  {id:17, nombre:"Hallacas Venezolanas",        desc:"Masa de maíz rellena de guiso criollo, envuelta en hoja de plátano",         precio:5.00, cat:"cena",     emoji:"🌿",  disponible:true, img:null},
+  {id:18, nombre:"Jugo de Parchita",            desc:"Maracuyá natural, dulce y refrescante — 16 oz",                              precio:2.50, cat:"jugo",     emoji:"🟡",  disponible:true, img:null},
+  {id:19, nombre:"Jugo de Guanábana",           desc:"Cremoso jugo natural de guanábana, sin azúcar añadida — 16 oz",              precio:3.00, cat:"jugo",     emoji:"🍈",  disponible:true, img:null},
+  {id:20, nombre:"Jugo de Tamarindo",           desc:"Bebida agridulce de tamarindo, perfecta para acompañar — 16 oz",             precio:2.50, cat:"jugo",     emoji:"🍹",  disponible:true, img:null},
+];
+
+const CATS = [
+  {key:"desayuno",label:"Desayunos",       icon:"🌅",accent:"desayuno"},
+  {key:"almuerzo",label:"Almuerzos",       icon:"🍽️",accent:"almuerzo"},
+  {key:"cena",    label:"Cenas",           icon:"🌙",accent:"cena"},
+  {key:"jugo",    label:"Jugos Naturales", icon:"🥤",accent:"jugo"},
+];
+const TAG = {desayuno:"Desayuno",almuerzo:"Almuerzo",cena:"Cena",jugo:"Jugo Natural"};
+
+// ═══════════════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════════════
+let platosCache = [];
+let passCache   = localStorage.getItem('sdv_pass') || '1234';
+let catActiva   = 'todos';
+let logueado    = false;
+let editId      = null;
+let imgBase64   = null;
+let editImg64   = null;
+
+// ═══════════════════════════════════════════════
+// JSONBIN API (nube compartida)
+// ═══════════════════════════════════════════════
+async function leerNube() {
+  if (!CONFIG.USE_CLOUD) return null;
+  try {
+    const r = await fetch(`https://api.jsonbin.io/v3/b/${CONFIG.BIN_ID}/latest`, {
+      headers:{'X-Master-Key': CONFIG.API_KEY}
+    });
+    const j = await r.json();
+    return j.record; // { platos: [...] }
+  } catch(e) { return null; }
+}
+
+async function escribirNube(datos) {
+  if (!CONFIG.USE_CLOUD) return false;
+  try {
+    await fetch(`https://api.jsonbin.io/v3/b/${CONFIG.BIN_ID}`, {
+      method: 'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key': CONFIG.API_KEY},
+      body: JSON.stringify(datos)
+    });
+    return true;
+  } catch(e) { return false; }
+}
+
+// ═══════════════════════════════════════════════
+// SINCRONIZACIÓN
+// ═══════════════════════════════════════════════
+function setSyncStatus(state, msg) {
+  const dot  = document.getElementById('sync-dot');
+  const text = document.getElementById('sync-text');
+  dot.className  = 'sync-dot' + (state ? ' '+state : '');
+  text.textContent = msg;
+}
+
+async function cargarDatos() {
+  setSyncStatus('loading','Cargando menú...');
+  if (CONFIG.USE_CLOUD) {
+    const data = await leerNube();
+    if (data && data.platos) {
+      platosCache = data.platos;
+      setSyncStatus('','✓ Menú sincronizado — todos ven lo mismo');
+    } else {
+      platosCache = [...BASE];
+      await escribirNube({platos: platosCache});
+      setSyncStatus('','✓ Menú inicializado en la nube');
+    }
+  } else {
+    // Modo local (mientras configuras la nube)
+    const local = localStorage.getItem('sdv_platos');
+    platosCache = local ? JSON.parse(local) : [...BASE];
+    setSyncStatus('error','⚠ Modo local — configura JSONBin para sincronizar a todos');
+  }
+  render();
+}
+
+async function guardarPlatos() {
+  setSyncStatus('loading','Guardando...');
+  if (CONFIG.USE_CLOUD) {
+    const ok = await escribirNube({platos: platosCache});
+    setSyncStatus(ok ? '' : 'error', ok ? '✓ Guardado — todos verán el cambio' : '⚠ Error al guardar en la nube');
+  } else {
+    localStorage.setItem('sdv_platos', JSON.stringify(platosCache));
+    setSyncStatus('error','⚠ Guardado local — configura JSONBin para compartir');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function render() {
+  const root = document.getElementById('menu-root');
+  root.innerHTML = '';
+  CATS.forEach(cat => {
+    if (catActiva !== 'todos' && catActiva !== cat.key) return;
+    const lista = platosCache.filter(p => p.cat === cat.key);
+    if (!lista.length) return;
+    const sec = document.createElement('div');
+    sec.className = 'section-wrap';
+    sec.innerHTML = `<div class="section-label">
+      <span class="section-label-icon">${cat.icon}</span>
+      <span class="section-label-text">${cat.label}</span>
+      <div class="section-label-line"></div>
+    </div>`;
+    lista.forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (!p.disponible ? ' agotado' : '');
+      card.style.animationDelay = (i * 0.04) + 's';
+      const mediaCol = p.img
+        ? `<div class="card-img-col"><img src="${p.img}" alt="${p.nombre}" loading="lazy"></div>`
+        : `<div class="card-emoji-col">${p.emoji||'🍽️'}</div>`;
+      card.innerHTML = `
+        <div class="card-accent ${cat.accent}"></div>
+        ${mediaCol}
+        <div class="card-body">
+          <div class="card-name">${p.nombre}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-footer">
+            <span class="card-price">$${parseFloat(p.precio).toFixed(2)}</span>
+            <span class="card-tag">${TAG[p.cat]||p.cat}</span>
+          </div>
+        </div>
+        ${!p.disponible ? '<span class="card-badge badge-out">Agotado</span>' : ''}`;
+      sec.appendChild(card);
+    });
+    root.appendChild(sec);
+  });
+}
+
+function filtrar(cat, btn) {
+  catActiva = cat;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════
+// SHEET / LOGIN
+// ═══════════════════════════════════════════════
+function abrirSheet() {
+  document.getElementById('overlay').classList.add('open');
+  if (logueado) {
+    document.getElementById('panel-login').style.display = 'none';
+    document.getElementById('panel-admin').style.display = 'block';
+  } else {
+    document.getElementById('panel-login').style.display = 'block';
+    document.getElementById('panel-admin').style.display = 'none';
+    document.getElementById('pin').value = '';
+    document.getElementById('login-err').textContent = '';
+    setTimeout(() => document.getElementById('pin').focus(), 300);
+  }
+}
+function cerrarSheet() { document.getElementById('overlay').classList.remove('open'); }
+function cerrarSiAfuera(e) { if (e.target === document.getElementById('overlay')) cerrarSheet(); }
+
+function verificar() {
+  if (document.getElementById('pin').value === passCache) {
+    logueado = true;
+    document.getElementById('panel-login').style.display = 'none';
+    document.getElementById('panel-admin').style.display = 'block';
+    cambiarAtab('add');
+  } else {
+    document.getElementById('login-err').textContent = 'Contraseña incorrecta.';
+    document.getElementById('pin').value = '';
+  }
+}
+
+function cambiarAtab(tab) {
+  ['add','list','pass'].forEach(t => {
+    document.getElementById('atab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('form-'+t).style.display = t===tab ? 'block':'none';
+  });
+  if (tab === 'list') renderAdminList();
+  if (tab === 'pass') {
+    ['p-actual','p-nueva','p-confirmar'].forEach(id => document.getElementById(id).value='');
+    document.getElementById('pass-msg').textContent='';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// IMAGEN (con compresión automática)
+// ═══════════════════════════════════════════════
+function comprimirImagen(file, cb) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      const MAX = 500;
+      if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+      if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      let q = 0.8, data = canvas.toDataURL('image/jpeg', q);
+      while (data.length > 200000 && q > 0.3) { q -= 0.1; data = canvas.toDataURL('image/jpeg', q); }
+      cb(data);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function previewImg(input) {
+  const file = input.files[0]; if (!file) return;
+  comprimirImagen(file, data => {
+    imgBase64 = data;
+    document.getElementById('img-preview').src = data;
+    document.getElementById('img-preview').style.display = 'block';
+    document.getElementById('add-upload-txt').style.display = 'none';
+  });
+}
+
+function previewEditImg(input) {
+  const file = input.files[0]; if (!file) return;
+  comprimirImagen(file, data => {
+    editImg64 = data;
+    document.getElementById('e-img-preview').src = data;
+    document.getElementById('e-img-preview').style.display = 'block';
+    document.getElementById('e-upload-text').style.display = 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════
+// AGREGAR
+// ═══════════════════════════════════════════════
+async function agregarPlato() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const desc   = document.getElementById('f-desc').value.trim();
+  const precio = parseFloat(document.getElementById('f-precio').value);
+  const cat    = document.getElementById('f-cat').value;
+  const emoji  = document.getElementById('f-emoji').value.trim() || '🍽️';
+  if (!nombre) return alert('Escribe el nombre del plato.');
+  if (!desc)   return alert('Escribe una descripción.');
+  if (isNaN(precio)||precio<=0) return alert('Escribe un precio válido.');
+
+  platosCache.push({id:Date.now(), nombre, desc, precio, cat, emoji, img:imgBase64||null, disponible:true});
+  await guardarPlatos();
+  render();
+
+  ['f-nombre','f-desc','f-precio','f-emoji'].forEach(id=>document.getElementById(id).value='');
+  imgBase64 = null;
+  document.getElementById('img-preview').style.display='none';
+  document.getElementById('add-upload-txt').style.display='';
+  document.getElementById('f-img').value='';
+
+  const btn = document.getElementById('add-btn');
+  btn.textContent = '✅ ¡Agregado y publicado!';
+  btn.classList.add('success');
+  setTimeout(()=>{ btn.textContent='Agregar al Menú'; btn.classList.remove('success'); }, 2500);
+}
+
+// ═══════════════════════════════════════════════
+// LISTA ADMIN
+// ═══════════════════════════════════════════════
+function renderAdminList() {
+  const box = document.getElementById('admin-items');
+  if (!platosCache.length) { box.innerHTML='<p style="color:var(--muted);text-align:center;padding:24px 0">No hay platos.</p>'; return; }
+  box.innerHTML = platosCache.map(p => {
+    const thumb = p.img
+      ? `<div class="a-item-thumb"><img src="${p.img}" alt="${p.nombre}"></div>`
+      : `<div class="a-item-thumb">${p.emoji||'🍽️'}</div>`;
+    return `<div class="a-item">
+      ${thumb}
+      <div class="a-item-info">
+        <strong>${p.nombre}</strong>
+        <span>${TAG[p.cat]||p.cat} · $${parseFloat(p.precio).toFixed(2)} · ${p.disponible?'Disponible':'Agotado'}</span>
+      </div>
+      <div class="a-item-actions">
+        <button class="edit-btn" onclick="abrirEdit(${p.id})">✏️</button>
+        <button class="avail-btn${p.disponible?'':' off'}" onclick="toggleDisp(${p.id})">${p.disponible?'✅':'🔴'}</button>
+        <button class="del-btn" onclick="eliminar(${p.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function toggleDisp(id) {
+  const p = platosCache.find(x=>x.id===id); if (!p) return;
+  p.disponible = !p.disponible;
+  await guardarPlatos(); render(); renderAdminList();
+}
+
+async function eliminar(id) {
+  const p = platosCache.find(x=>x.id===id); if (!p) return;
+  if (!confirm(`¿Eliminar "${p.nombre}"?`)) return;
+  platosCache = platosCache.filter(x=>x.id!==id);
+  await guardarPlatos(); render(); renderAdminList();
+}
+
+// ═══════════════════════════════════════════════
+// EDITAR
+// ═══════════════════════════════════════════════
+function abrirEdit(id) {
+  const p = platosCache.find(x=>x.id===id); if (!p) return;
+  editId = id; editImg64 = null;
+  document.getElementById('e-nombre').value = p.nombre;
+  document.getElementById('e-desc').value   = p.desc;
+  document.getElementById('e-precio').value = p.precio;
+  document.getElementById('e-emoji').value  = p.emoji||'';
+  document.getElementById('e-cat').value    = p.cat;
+  document.getElementById('e-img').value    = '';
+  const prev = document.getElementById('e-img-preview');
+  const txt  = document.getElementById('e-upload-text');
+  if (p.img) { prev.src=p.img; prev.style.display='block'; txt.style.display='none'; }
+  else       { prev.style.display='none'; txt.style.display=''; }
+  document.getElementById('edit-save-btn').textContent = 'Guardar Cambios';
+  document.getElementById('edit-save-btn').classList.remove('success');
+  document.getElementById('edit-overlay').classList.add('open');
+}
+function cerrarEdit() { document.getElementById('edit-overlay').classList.remove('open'); editId=null; editImg64=null; }
+function cerrarEditSiAfuera(e) { if(e.target===document.getElementById('edit-overlay')) cerrarEdit(); }
+
+async function guardarEdicion() {
+  if (!editId) return;
+  const nombre = document.getElementById('e-nombre').value.trim();
+  const desc   = document.getElementById('e-desc').value.trim();
+  const precio = parseFloat(document.getElementById('e-precio').value);
+  const emoji  = document.getElementById('e-emoji').value.trim()||'🍽️';
+  const cat    = document.getElementById('e-cat').value;
+  if (!nombre) return alert('Escribe el nombre.');
+  if (!desc)   return alert('Escribe una descripción.');
+  if (isNaN(precio)||precio<=0) return alert('Precio inválido.');
+
+  const idx = platosCache.findIndex(x=>x.id===editId); if (idx===-1) return;
+  const imgFinal = editImg64 !== null ? editImg64 : platosCache[idx].img;
+  platosCache[idx] = {...platosCache[idx], nombre, desc, precio, emoji, cat, img:imgFinal};
+
+  await guardarPlatos(); render(); renderAdminList();
+
+  const btn = document.getElementById('edit-save-btn');
+  btn.textContent = '✅ ¡Publicado para todos!';
+  btn.classList.add('success');
+  setTimeout(()=>cerrarEdit(), 1400);
+}
+
+// ═══════════════════════════════════════════════
+// CAMBIAR PIN
+// ═══════════════════════════════════════════════
+function cambiarPin() {
+  const actual    = document.getElementById('p-actual').value;
+  const nueva     = document.getElementById('p-nueva').value.trim();
+  const confirmar = document.getElementById('p-confirmar').value.trim();
+  const msg       = document.getElementById('pass-msg');
+  if (actual !== passCache)       { msg.style.color='#e07070'; msg.textContent='Contraseña actual incorrecta.'; return; }
+  if (!nueva||nueva.length<3)    { msg.style.color='#e07070'; msg.textContent='Mínimo 3 caracteres.'; return; }
+  if (nueva !== confirmar)        { msg.style.color='#e07070'; msg.textContent='Las contraseñas no coinciden.'; return; }
+  passCache = nueva;
+  localStorage.setItem('sdv_pass', nueva);
+  msg.style.color='#4a9b6f'; msg.textContent='✅ Contraseña actualizada.';
+  ['p-actual','p-nueva','p-confirmar'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ═══════════════════════════════════════════════
+// AUTO-REFRESH (cada 60s para ver cambios de otros)
+// ═══════════════════════════════════════════════
+setInterval(async () => {
+  if (!CONFIG.USE_CLOUD) return;
+  try {
+    const data = await leerNube();
+    if (data && data.platos && JSON.stringify(data.platos) !== JSON.stringify(platosCache)) {
+      platosCache = data.platos;
+      render();
+      setSyncStatus('','✓ Menú actualizado automáticamente');
+    }
+  } catch(e) {}
+}, 60000);
+
+// INICIO
+cargarDatos();
+</script>
+</body>
+</html>
